@@ -10,8 +10,8 @@ and events pulled in from calendar (ICS) feeds.
   exporting a "subscribe" link with no OAuth setup required) and sync its
   events in, including recurring events.
 - Unified, date-grouped view of everything, tagged by source.
-- "Local happenings" is stubbed in the UI for a future integration with a
-  public events API (e.g. Ticketmaster/Eventbrite) — not wired up yet.
+- "Local happenings" pulls nearby events (concerts, sports, shows) from the
+  Ticketmaster Discovery API for a saved postal code + radius.
 
 ## Stack
 
@@ -44,3 +44,16 @@ without registering an API app:
   ICS link.
 
 Paste that URL into the "Calendars" panel in the app.
+
+## Enabling local happenings
+
+1. Sign up for a free API key at
+   [developer.ticketmaster.com](https://developer.ticketmaster.com/).
+2. Copy `.env.example` to `.env.local` and set:
+   ```
+   TICKETMASTER_API_KEY=your-key-here
+   ```
+3. Restart the dev server, then set your postal code and search radius in
+   the "Local happenings" panel.
+
+`.env.local` is gitignored — your key never gets committed.

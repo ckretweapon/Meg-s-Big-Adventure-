@@ -1,15 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { EventRecord } from "@/lib/events";
 import type { CalendarFeedRecord } from "@/lib/calendarFeeds";
-import EventList from "@/components/EventList";
+import type { LocalHappening } from "@/lib/ticketmaster";
+import EventList, { DisplayEvent } from "@/components/EventList";
 import AddEventForm, { NewEventInput } from "@/components/AddEventForm";
 import FeedsPanel from "@/components/FeedsPanel";
+import LocalEventsPanel from "@/components/LocalEventsPanel";
+
+function toDisplayEvent(happening: LocalHappening): DisplayEvent {
+  return {
+    id: `local-${happening.externalId}`,
+    title: happening.title,
+    description: happening.description,
+    location: happening.location,
+    startTime: happening.startTime,
+    endTime: null,
+    source: "local",
+    externalId: happening.externalId,
+    calendarFeedId: null,
+    createdAt: happening.startTime,
+    updatedAt: happening.startTime,
+    url: happening.url,
+  };
+}
 
 export default function Home() {
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [feeds, setFeeds] = useState<CalendarFeedRecord[]>([]);
+  const [localEvents, setLocalEvents] = useState<DisplayEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
 
@@ -25,10 +45,24 @@ export default function Home() {
     setFeeds(data.feeds ?? []);
   }
 
+  async function loadLocalEvents() {
+    const res = await fetch("/api/local-events");
+    const data = await res.json();
+    setLocalEvents((data.events ?? []).map(toDisplayEvent));
+  }
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load on mount
-    Promise.all([loadEvents(), loadFeeds()]).finally(() => setLoading(false));
+    Promise.all([loadEvents(), loadFeeds(), loadLocalEvents()]).finally(() =>
+      setLoading(false)
+    );
   }, []);
+
+  const displayEvents = useMemo(() => {
+    return [...events, ...localEvents].sort(
+      (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+    );
+  }, [events, localEvents]);
 
   async function handleAddEvent(input: NewEventInput) {
     const res = await fetch("/api/events", {
@@ -93,7 +127,7 @@ export default function Home() {
           {loading ? (
             <p className="empty-state">Loading…</p>
           ) : (
-            <EventList events={events} onDelete={handleDeleteEvent} />
+            <EventList events={displayEvents} onDelete={handleDeleteEvent} />
           )}
         </section>
 
@@ -116,10 +150,7 @@ export default function Home() {
 
           <section className="card">
             <h2>Local happenings</h2>
-            <p className="empty-state">
-              Coming soon — connect a local events provider to surface
-              nearby happenings here.
-            </p>
+            <LocalEventsPanel onSaved={loadLocalEvents} />
           </section>
         </aside>
       </main>

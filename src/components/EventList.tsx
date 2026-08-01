@@ -2,6 +2,8 @@
 
 import type { EventRecord } from "@/lib/events";
 
+export type DisplayEvent = EventRecord & { url?: string | null };
+
 const SOURCE_LABELS: Record<string, string> = {
   manual: "Manual",
   ical: "Calendar",
@@ -42,14 +44,14 @@ export default function EventList({
   events,
   onDelete,
 }: {
-  events: EventRecord[];
+  events: DisplayEvent[];
   onDelete: (id: string) => void;
 }) {
   if (events.length === 0) {
     return <p className="empty-state">No events yet. Add one below.</p>;
   }
 
-  const groups = new Map<string, EventRecord[]>();
+  const groups = new Map<string, DisplayEvent[]>();
   for (const event of events) {
     const heading = formatDateHeading(new Date(event.startTime));
     if (!groups.has(heading)) groups.set(heading, []);
@@ -79,6 +81,16 @@ export default function EventList({
                   )}
                   {event.description && (
                     <div className="event-item-meta">{event.description}</div>
+                  )}
+                  {event.url && (
+                    <a
+                      className="event-item-link"
+                      href={event.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View details
+                    </a>
                   )}
                 </div>
                 {event.source === "manual" && (

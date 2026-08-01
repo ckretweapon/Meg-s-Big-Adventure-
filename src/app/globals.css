@@ -204,6 +204,14 @@ a {
   background: var(--badge-local);
 }
 
+.event-item-link {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--accent);
+  margin-top: 0.25rem;
+  text-decoration: underline;
+}
+
 .form {
   display: flex;
   flex-direction: column;
@@ -335,4 +343,16 @@ a {
   font-size: 0.85rem;
   color: var(--muted);
   margin-bottom: 0.75rem;
+}
+
+.local-events-note {
+  margin-bottom: 0.75rem;
+}
+
+.local-events-note code {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+  font-size: 0.85em;
 }
